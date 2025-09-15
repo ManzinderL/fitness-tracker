@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12-Week Fitness Tracker</title>
+
+  <!-- iPhone PWA support -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fitness Tracker">
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABl0lEQVR4nO3bQU7DQBQF0LEkFYsAiVYoSUUk0cEmkYpiFiASRKkqk4hTIkuMFApHiPl9byj8qec7vnOez0z6eu+XnzDgUqlUqlUr1Yso8qS91NKBoykJHgSPu0gQ28JTYtXDa8PKhXhy8sCJ3LRmE3Z8gyHwQ39MC7w3jC/l03Q4+N6sIOKvtARHkgeF2FONeMYC5dMMze9wHo7nyTt6weYyXPLmT0SXnKhn/gO/hNeHgfkpf17+WgbVvV2T/sMJz8JTA3IGB2/C33MnHwD9Gv3gHNKIGjjbf0sC8dwT9pZyaK1uqhCxrWz6WyXL2j6N1vwnjNpbWtTthblpxbKnwNPnTWVZT7Uz5x2Q4wVqVSoVqtUqlUqlUqlUqlU6r9qgZcMvXisF2k+eQAAAABJRU5ErkJggg==">
+  <link rel="manifest" href="service-worker-manifest.json">
+
+  <meta name="theme-color" content="#007aff">
+  <style>
+    :root{--accent:#007aff}
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 1rem; background: #f5f7fa; color: #222; }
+    header{max-width:980px;margin:0 auto 14px;padding:0 6px}
+    h1, h2 { text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+    th, td { border: 1px solid #ccc; padding: 6px; text-align: center; }
+    th { background: var(--accent); color: #fff; }
+    .affirmations, .visualization, .pwa-help { margin: 1rem 0; padding: 1rem; background: #fff; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+    input[type=checkbox] { transform: scale(1.2); }
+    .notes { width: 100%; min-height: 60px; }
+    .small{font-size:13px;color:#525252}
+    button{background:var(--accent);color:white;border:0;padding:8px 10px;border-radius:8px;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);color:var(--accent)}
+    #splash { position: fixed; top:0; left:0; right:0; bottom:0; background: linear-gradient(135deg, #007aff, #00c6ff); color: white; display: flex; justify-content: center; align-items: center; font-size: 2rem; z-index: 9999; animation: fadeOut 1.8s ease forwards; animation-delay: 1.4s; }
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    @media print{ #splash{display:none} button{display:none} }
+  </style>
+</head>
+<body>
+  <div id="splash">💪 Fitness Tracker</div>
+
+  <header>
+    <h1>💪 12-Week Fitness & Health Tracker</h1>
+    <p class="small" style="text-align:center">Offline-friendly. Save progress locally. To get full PWA behavior (installable app), host this HTML with <code>service-worker.js</code> on a web server.</p>
+  </header>
+
+  <main style="max-width:980px;margin:0 auto;padding:0 6px">
+    <section class="affirmations">
+      <h2>Daily Affirmations</h2>
+      <ul>
+        <li>I am becoming stronger and healthier every day.</li>
+        <li>My body is grateful for the movement and care I give it.</li>
+        <li>I show up for myself even when it’s hard.</li>
+        <li>Small steps each day lead to powerful results.</li>
+        <li>I am steadily reaching my healthy weight.</li>
+        <li>Every workout gives me more energy and confidence.</li>
+        <li>I am proud of the progress I’m making.</li>
+        <li>I choose food and habits that fuel my health and strength.</li>
+      </ul>
+    </section>
+
+    <section class="visualization">
+      <h2>Visualization Practice</h2>
+      <p><b>Morning:</b> Picture yourself 12 weeks from now — 5kg lighter, moving with energy, standing tall, proud in the mirror. Imagine finishing a workout, sweating but smiling with accomplishment.</p>
+      <p><b>Evening:</b> See yourself in tomorrow’s workout, moving with good form. Imagine choosing a healthy meal and enjoying it fully. Feel the satisfaction of ticking off your daily checklist.</p>
+      <p><b>Anchor:</b> Recall your WHY — more energy for kids, better sleep, long-term health. Visualize playing actively with your children and waking up refreshed and energized.</p>
+    </section>
+
+    <section class="pwa-help">
+      <h2>PWA & Install Help</h2>
+      <p class="small">For full PWA support (installable, offline caching), host this file with a separate <code>service-worker.js</code> on a server. Local or sandboxed environments cannot register service workers.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button id="download-sw">Download service-worker.js</button>
+        <button id="try-register" class="ghost">Try Register SW</button>
+        <button id="show-steps" class="ghost">Show Hosting & Install Steps</button>
+      </div>
+      <div id="pwa-status" style="margin-top:10px;font-size:13px;color:#333"></div>
+      <div id="hosting-steps" style="display:none;margin-top:12px;font-size:13px;color:#333">
+        <h3 style="margin:6px 0">Quick hosting options</h3>
+        <ol>
+          <li>GitHub Pages — push HTML + service-worker.js and enable Pages.</li>
+          <li>Netlify — drag & drop files or connect repo; HTTPS is automatic.</li>
+          <li>Local — run <code>python -m http.server 8000</code> in folder and visit <code>http://localhost:8000/</code>.</li>
+        </ol>
+        <h3 style="margin:6px 0">How to enable SW after hosting</h3>
+        <ol>
+          <li>Place <code>index.html</code> and <code>service-worker.js</code> at site root.</li>
+          <li>Open over <code>https://</code> or <code>http://localhost</code> and click "Try Register SW".</li>
+          <li>Android Chrome: install prompt appears automatically.</li>
+          <li>iPhone Safari: Share &gt; Add to Home Screen (SW not required).</li>
+        </ol>
+      </div>
+    </section>
+
+    <h2>12-Week Checklist</h2>
+    <table id="tracker">
+      <tr>
+        <th>Week</th>
+        <th>Cardio</th>
+        <th>Strength</th>
+        <th>Stretch</th>
+        <th>Nutrition</th>
+        <th>Sleep</th>
+        <th>Notes</th>
+      </tr>
+    </table>
+
+    <div style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap">
+      <button id="export-json" class="ghost">Export JSON Backup</button>
+      <input id="fileIn" type="file" accept="application/json" style="display:none">
+      <button id="import-json" class="ghost">Import JSON</button>
+      <button id="reset" class="ghost">Reset Data</button>
+    </div>
+
+  </main>
+
+  <footer style="max-width:980px;margin:18px auto 40px;padding:0 6px;text-align:center;color:#666;font-size:13px">Saved locally in your browser. Host <code>service-worker.js</code> for full PWA features.</footer>
+
+  <script>
+    // Downloadable SW file
+    const swContent = `const CACHE='fitness-12w-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/'])));self.skipWaiting()});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});`;
+    document.getElementById('download-sw').addEventListener('click',()=>{
+      const blob=new Blob([swContent],{type:'text/javascript'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='service-worker.js'; a.click(); URL.revokeObjectURL(url);
+      document.getElementById('pwa-status').textContent='Downloaded service-worker.js. Host with HTML for PWA support.';
+    });
+
+    // Try to register service worker
+    document.getElementById('try-register').addEventListener('click',async()=>{
+      const s=document.getElementById('pwa-status');
+      if(!('serviceWorker' in navigator)){s.textContent='Service workers not supported.'; return;}
+      if(!(location.protocol==='https:'||location.hostname==='localhost')){
+        s.textContent='Registration requires HTTPS or localhost.'; return;
+      }
+      try{
+        const reg=await navigator.serviceWorker.register('/service-worker.js');
+        s.textContent='Service worker registered (scope: '+reg.scope+')';
+      }catch(err){
+        s.textContent='Registration failed: '+(err.message||String(err));
+      }
+    });
+
+    document.getElementById('show-steps').addEventListener('click',()=>{
+      const el=document.getElementById('hosting-steps');
+      el.style.display=el.style.display==='none'?'block':'none';
+    });
+
+    // Install prompt button
+    let deferredPrompt=null;
+    const installBtn=document.createElement('button');
+    installBtn.textContent='Install App';
+    installBtn.style.display='none'; installBtn.style.marginLeft='8px';
+    document.querySelector('.pwa-help').appendChild(installBtn);
+    window.addEventListener('beforeinstallprompt',e=>{
+      e.preventDefault(); deferredPrompt=e; installBtn.style.display='inline-block';
+    });
+    installBtn.addEventListener('click',async()=>{
+      if(!deferredPrompt)return;
+      deferredPrompt.prompt();
+      const choice=await deferredPrompt.userChoice;
+      document.getElementById('pwa-status').textContent='Install prompt result: '+choice.outcome;
+      deferredPrompt=null; installBtn.style.display='none';
+    });
+
+    // Build tracker table
+    const table=document.getElementById('tracker');
+    const weeks=[
+      {week:1,nutrition:"Swap 1 carb meal"},{week:2,nutrition:"Swap 1 carb meal"},{week:3,nutrition:"Limit fried foods"},{week:4,nutrition:"Limit fried foods"},{week:5,nutrition:"80% clean meals"},{week:6,nutrition:"80% clean meals"},{week:7,nutrition:"Meal prep habit"},{week:8,nutrition:"Meal prep habit"},{week:9,nutrition:"Portion control"},{week:10,nutrition:"Reduce late snacks"},{week:11,nutrition:"Consistency focus"},{week:12,nutrition:"Consistency focus"}
+    ];
+    const saved=JSON.parse(localStorage.getItem('trackerData')||'{}');
+    weeks.forEach(w=>{
+      const row=document.createElement('tr');
+      row.innerHTML=`<td>${w.week}</td><td><input type='checkbox' data-week='${w.week}' data-type='cardio'></td><td><input type='checkbox' data-week='${w.week}' data-type='strength'></td><td><input type='checkbox' data-week='${w.week}' data-type='stretch'></td><td>${w.nutrition}</td><td><input type='checkbox' data-week='${w.week}' data-type='sleep'></td><td><textarea class='notes' data-week='${w.week}' placeholder='Notes/Weight'></textarea></td>`;
+      table.appendChild(row);
+    });
+
+    document.querySelectorAll('#tracker input, #tracker textarea').forEach(el=>{
+      const key=`${el.dataset.week}-${el.dataset.type||'notes'}`;
+      if(saved[key]!==undefined){el.type==='checkbox'?el.checked=!!saved[key]:el.value=saved[key];}
+      el.addEventListener('input',()=>{saved[key]=el.type==='checkbox'?el.checked:el.value; localStorage.setItem('trackerData',JSON.stringify(saved));});
+    });
+
+    document.getElementById('export-json').addEventListener('click',()=>{
+      const blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='fitness_12w_backup.json'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('import-json').addEventListener('click',()=>document.getElementById('fileIn').click());
+    document.getElementById('fileIn').addEventListener('change',e=>{
+      const f=e.target.files[0]; if(!f)return; const reader=new FileReader();
+      reader.onload=()=>{ try{ const parsed=JSON.parse(reader.result); Object.keys(parsed).forEach(k=>saved[k]=parsed[k]); localStorage.setItem('trackerData',JSON.stringify(saved)); alert('Import successful — reload to see changes'); }catch(err){alert('Invalid file');} }
+      reader.readAsText(f);
+    });
+
+    document.getElementById('reset').addEventListener('click',()=>{ if(confirm('Reset all saved progress?')){ localStorage.removeItem('trackerData'); location.reload(); } });
+
+    if(location.protocol.startsWith('file:')||location.protocol.startsWith('blob:')||location.origin==='null'){
+      document.getElementById('pwa-status').textContent='Running locally or in sandbox. SW registration disabled. Host on HTTPS or localhost for full PWA features.';
+    }
+  </script>
+</body>
+</html>
